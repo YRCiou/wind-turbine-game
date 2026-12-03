@@ -4,6 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>風力小工程師</title>
+<script>if(/github\.io$/.test(location.hostname))location.replace('https://wind.yrciou.net/'+location.search+location.hash);</script>
+<link rel="canonical" href="https://wind.yrciou.net/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wind.yrciou.net/">
+<meta property="og:title" content="風力小工程師｜風力發電互動探究">
+<meta property="og:description" content="先猜、動手試、再想一想：10 個探究任務學會風力發電，再挑戰六道互動關卡拿證書。">
+<meta property="og:image" content="https://wind.yrciou.net/og.jpg">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-TBXVFDVH');</script>
+<!-- End Google Tag Manager -->
+<!-- Microsoft Clarity -->
+<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","zncssjawty");</script>
 <meta name="description" content="把「風力發電機學習評量」變成六道互動關卡：構造拼圖、能量接力、風場選址、風力實驗室、優缺點分類與總評量。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -207,6 +225,9 @@ footer a{color:var(--sea)}
 </style>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TBXVFDVH" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 <header>
   <h1>🌬️ 風力小工程師</h1>
   <span class="pill" id="totalStars">⭐ 0 / 18</span>
@@ -288,6 +309,11 @@ footer a{color:var(--sea)}
 <footer>新思惟之友 學習單互動化示範 ・ 風力發電機學習評量</footer>
 
 <script>
+/* ---------- 追蹤（GTM dataLayer + Clarity 自訂事件，事件一律 yr_ 開頭） ---------- */
+function track(event, detail = ''){
+  (window.dataLayer = window.dataLayer || []).push({event, site: 'wind', detail: String(detail)});
+  if (typeof window.clarity === 'function') window.clarity('event', event);
+}
 /* ---------- 狀態 ---------- */
 const LEVELS = [
   {id:1, name:'構造拼圖', desc:'認識風機的五個部位', fn:L1},
@@ -391,14 +417,16 @@ function openLevel(id, free){
   $('#home').classList.add('hide'); $('#book').classList.add('hide'); $('#level').classList.remove('hide');
   const stage = $('#stage'); stage.innerHTML = '';
   if (free) L4(stage, true); else LEVELS[id-1].fn(stage);
+  track('yr_level_start', free ? 'lab' : 'L' + id);
   const rv = REVIEW[free ? 4 : id], h2 = stage.querySelector('h2');
-  if (rv && h2) h2.insertAdjacentHTML('beforeend', `<button class="btn ghost review" onclick="openBook(${rv[0]})">📖 複習：${rv[1]}</button>`);
+  if (rv && h2) h2.insertAdjacentHTML('beforeend', `<button class="btn ghost review" onclick="track('yr_review_click','L${free ? 'lab' : id}>p${rv[0]}');openBook(${rv[0]})">📖 複習：${rv[1]}</button>`);
   window.scrollTo(0,0);
 }
 const REVIEW = {1:[3,'認識風機'], 2:[4,'能量大接力'], 3:[8,'蓋在哪裡'], 4:[6,'風速與發電量'], 5:[9,'好處與難題'], 6:[1,'從頭讀一遍']};
 function finish(extraMsg){
   const s = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
   stars[current] = Math.max(stars[current] || 0, s); saveStars();
+  track('yr_level_complete', 'L' + current + ':' + s);
   const next = current < 6;
   modal(`<div class="stars">${starStr(s)}</div><h3>第 ${current} 關完成！</h3>
     <p>${extraMsg || ''}${mistakes ? `這關錯了 ${mistakes} 次。` : '全部答對，太厲害了！'}</p>
@@ -409,12 +437,13 @@ function finish(extraMsg){
 function modal(html){ $('#mbox').innerHTML = html; $('#modal').classList.add('on'); }
 function closeModal(){ $('#modal').classList.remove('on'); }
 $('#backHome').onclick = renderHome;
-$('#goFree').onclick = () => { current = 0; openLevel(4, true); };
+$('#goFree').onclick = () => { track('yr_nav_click', 'home:lab'); current = 0; openLevel(4, true); };
 $('#goNext').onclick = () => {
+  track('yr_nav_click', 'home:levels');
   if (!isUnlocked(1)){ openBook(Math.min(book.max + 1, PAGES.length)); return; }
   const n = LEVELS.find(l => isUnlocked(l.id) && !stars[l.id]); openLevel(n ? n.id : 1);
 };
-$('#goBook').onclick = () => openBook(book.done ? 1 : Math.min(book.max + 1, PAGES.length));
+$('#goBook').onclick = () => track('yr_nav_click', 'home:inquiry') || openBook(book.done ? 1 : Math.min(book.max + 1, PAGES.length));
 
 /* ---------- L1 構造拼圖 ---------- */
 function L1(st){
@@ -659,6 +688,7 @@ function L6(st){
   function result(){
     const s = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
     stars[6] = Math.max(stars[6] || 0, s); saveStars();
+    track('yr_level_complete', 'L6:' + s);
     const total = Object.values(stars).reduce((a,b)=>a+b,0);
     st.innerHTML = `<h2>總評量完成！</h2><p class="goal">你答對 ${correct} / 8 題，獲得 ${starStr(s)}</p>
       <div class="noprint"><label style="font-weight:700">輸入你的名字，領取證書：</label><br>
@@ -674,7 +704,7 @@ function L6(st){
         <div>茲證明</div><div class="name"></div>
         <div>完成「風力發電機」六道關卡，總評量答對 ${correct} / 8 題，<br>累積獲得 ⭐ ${total} / 18 顆星。</div>
         <div style="margin-top:10px;color:#5c6f7a">${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日 ・ 海風小鎮能源局</div></div>
-        <div class="noprint" style="margin-top:10px"><button class="btn sun" onclick="window.print()">🖨️ 列印證書</button></div>`;
+        <div class="noprint" style="margin-top:10px"><button class="btn sun" onclick="track('yr_certificate_print');window.print()">🖨️ 列印證書</button></div>`;
       $('#certWrap .name').textContent = name;
     };
   }
@@ -1070,12 +1100,13 @@ function openBook(n){
       if (explored){ reveal(pick); return; }
       $('#predFb').innerHTML = `<div class="expl">你猜「${pg.pq.o[pick]}」。現在動手試試看，看看你猜得對不對！</div>`;
       setPhase(1);
-      const go = () => { pageAbort.abort(); reveal(pick); book.pred['x' + pageNo] = 1; saveBook(); };
+      const go = () => { pageAbort.abort(); reveal(pick); track('yr_reveal', 'p' + pageNo); book.pred['x' + pageNo] = 1; saveBook(); };
       $('#pageCtrl').addEventListener('pointerdown', go, {signal: pageAbort.signal});
       $('#hsLayer').addEventListener('click', go, {signal: pageAbort.signal});
     };
     opts.forEach(b => b.onclick = () => {
       const pick = +b.dataset.i; book.pred[pageNo] = pick; saveBook(); showPick(pick, false);
+      track('yr_predict', 'p' + pageNo + ':' + (pick === pg.pq.a ? 'right' : 'wrong'));
       $('#scenebox').scrollIntoView({behavior: 'smooth', block: 'start'});
       if (reading) speak($('#predFb').innerText);
     });
@@ -1091,7 +1122,8 @@ function openBook(n){
   const ctrl = $('#pageCtrl'); ctrl.innerHTML = ''; ctrl.style.display = pg.ctrl ? '' : 'none';
   if (pg.ctrl) pg.ctrl(ctrl);
   book.max = Math.max(book.max, pageNo);
-  if (pageNo === PAGES.length) book.done = true;
+  if (pageNo === PAGES.length && !book.done){ book.done = true; track('yr_inquiry_complete'); }
+  track('yr_inquiry_view', 'p' + pageNo);
   saveBook();
   $('#dots').innerHTML = PAGES.map((_, i) => `<button class="${i + 1 === pageNo ? 'on' : ''} ${i < book.max ? 'read' : ''}" data-p="${i + 1}" aria-label="第 ${i + 1} 頁">${i + 1}</button>`).join('');
   $('#dots').querySelectorAll('button').forEach(b => b.onclick = () => openBook(+b.dataset.p));
@@ -1118,7 +1150,7 @@ function speak(text){
 function stopSpeak(){ if ('speechSynthesis' in window) speechSynthesis.cancel(); }
 $('#readBtn').onclick = () => {
   if (!('speechSynthesis' in window)){ $('#readBtn').textContent = '🔇 此瀏覽器不支援朗讀'; return; }
-  reading = !reading; $('#readBtn').textContent = reading ? '⏹ 停止朗讀' : '🔊 讀給我聽';
+  reading = !reading; track('yr_read_aloud', reading ? 'on' : 'off'); $('#readBtn').textContent = reading ? '⏹ 停止朗讀' : '🔊 讀給我聽';
   reading ? speak(PAGES[pageNo - 1].t + '。' + PAGES[pageNo - 1].hook) : stopSpeak();
 };
 
